@@ -20,7 +20,7 @@ window.CC_CONFIG = {
 </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFF8F2">
-  <title>飲食熱量辨識系統 1231</title>
+  <title>飲食熱量辨識系統 1231B</title>
   <style>
 /* =====================================================================
    Calories Card —— 一致的色彩與層級：暖珊瑚（主要動作）、葉綠（健康／正常）、
@@ -444,6 +444,9 @@ body[data-view="week"] .bg-blob { opacity: .22; }
 .me-actions { display: flex; gap: 12px; }
 .me-actions .btn { flex: 1; }
 
+/* 只有手機用到的整頁元件，電腦版不顯示 */
+.page-back, .goal-rows, .food-list, .food-detail { display: none; }
+
 /* ===================== 對話框 ===================== */
 .modal { border: 0; border-radius: 20px; padding: 0; box-shadow: 0 30px 80px -20px rgba(60, 30, 20, .45); width: min(640px, 94vw); margin: auto; color: var(--ink); }
 .modal.wide { width: min(1080px, 96vw); }
@@ -551,8 +554,11 @@ body[data-view="week"] .bg-blob { opacity: .22; }
   .actions { flex-wrap: wrap; }
   .actions .btn.big { width: auto; flex: 1 1 0; padding: 12px 10px; }
   select.fix { min-height: 44px; max-width: none; flex: 1.2; font-size: 16px; padding: 3px 8px; }
-  .diary-links { display: flex; gap: 10px; margin-top: 14px; }
-  .diary-links .btn { flex: 1; }
+  .diary-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .diary-links button { display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); }
+  .diary-links .ic:first-child { color: var(--coral-deep); width: 21px; height: 21px; }
+  .diary-links span { flex: 1; text-align: left; white-space: nowrap; }
+  .go { width: 16px; height: 16px; color: #A8968E; }
   #view-me.active { padding-top: 0; }
   .me-card { padding: 26px 18px; gap: 22px; }
     .hero-box { padding: 14px; }
@@ -656,29 +662,50 @@ body[data-view="week"] .bg-blob { opacity: .22; }
   #view-week.grow { overflow: visible; }
   #view-week.grow #insights { overflow: visible; }
 
-  /* 對話框：從底部展開 */
-  .modal, .modal.wide { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 24px 24px 0 0; }
-  .modal-body { padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto; gap: 14px; }
-  .modal-head h2 { font-size: 19px; }
-  .x { width: 44px; height: 44px; }
-  .modal-foot .btn { flex: 1; }
-  .grid3, .grid4 { grid-template-columns: 1fr 1fr; }
-  .cond { min-width: 0; }
-  .cond legend label { display: flex; align-items: center; min-height: 36px; font-size: 15px; }
-  .cond legend input { width: 20px; height: 20px; }
-                
-  /* 營養資料表改成一種食物一張資料 */
-  .table-wrap { overflow: visible; }
-  .modal-body > * { flex-shrink: 0; }
-  .data-table, .data-table tbody { display: block; }
-  .data-table thead { display: none; }
-  .data-table tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .data-table td { display: block; border: 0; padding: 0; text-align: left; font-size: 15px; font-weight: 700; }
-  .data-table td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 500; color: var(--ink-2); }
-  .data-table td:first-child { grid-column: 1 / 3; } .data-table td.wt { grid-column: 3 / -1; align-self: center; text-align: right; font-weight: 500; font-size: 14px; }
-  .data-table td.na { font-size: 12.5px; }
-  .data-table td.src { grid-column: 1 / -1; min-width: 0; font-weight: 400; font-size: 13px; }
-  .data-table .fname { font-size: 17px; }
+  /* 個人目標、營養資料：像 App 一樣的整頁畫面，點進下一頁、按返回退一頁，不用捲動 */
+  .modal, .modal.wide { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; background: var(--bg); }
+  .modal[open] { animation: page-in .22s ease-out; }
+  .modal-body { height: 100%; max-height: none; padding: env(safe-area-inset-top) 16px calc(14px + env(safe-area-inset-bottom)); gap: 12px; overflow-y: auto; }
+  .modal-head { position: relative; justify-content: center; height: 54px; flex-shrink: 0; margin: 0 -16px; border-bottom: 1px solid var(--line); background: var(--card); }
+  .modal-head h2 { font-size: 17px; }
+  .modal-head .x { display: none; }
+  .page-back { position: absolute; left: 4px; display: grid; place-items: center; width: 48px; height: 48px; border: 0; background: none; color: var(--coral-deep); cursor: pointer; }
+  .page-back .ic { width: 26px; height: 26px; }
+  .modal-foot { margin-top: auto; } .modal-foot .btn { flex: 1; min-height: 50px; font-size: 16px; }
+  .modal-foot [data-close] { display: none; }
+
+  #profileForm > .field { justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; font-size: 16px; color: var(--ink); }
+  #profileForm > .field span { flex: 1; }
+  #profileForm > .field input { width: 104px; text-align: right; font-weight: 700; }
+  .goal-rows { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .goal-rows button { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 0 14px; border: 0; background: none; font-size: 16px; font-weight: 700; cursor: pointer; text-align: left; }
+  .goal-rows button + button { border-top: 1px solid var(--line-2); }
+  .goal-rows span { flex: 1; } .goal-rows em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .cond { display: none; min-width: 0; background: var(--card); border-radius: 16px; padding: 14px; gap: 12px; }
+  #profileModal[data-page="dm"] .cond[data-page="dm"], #profileModal[data-page="ck"] .cond[data-page="ck"] { display: flex; }
+  #profileModal:not([data-page="main"]) :is(.modal-body > .field, #targetSource, .goal-rows) { display: none; }
+  .cond legend { float: left; width: 100%; padding: 0; }
+  .cond legend label { display: flex; align-items: center; min-height: 44px; font-size: 16px; }
+  .cond legend input { width: 24px; height: 24px; margin-right: 10px; }
+  .grid3, .grid4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fine { font-size: 13px; }
+
+  .table-wrap, .table-note { display: none; }
+  #dataModal[data-page="main"] .food-list { display: flex; flex-direction: column; flex: 1; max-height: 620px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .food-list button { flex: 1; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; background: none; text-align: left; cursor: pointer; }
+  .food-list button + button { border-top: 1px solid var(--line-2); }
+  .food-list img { width: 38px; height: 38px; object-fit: contain; }
+  .food-list span { flex: 1; display: flex; flex-direction: column; line-height: 1.35; }
+  .food-list b { font-size: 16px; } .food-list small { font-size: 13px; color: var(--ink-2); }
+  .food-list em { font-style: normal; font-weight: 800; font-size: 17px; } .food-list i { font-style: normal; font-size: 12px; font-weight: 500; color: var(--ink-2); margin-left: 3px; }
+  #dataModal:not([data-page="main"]) .food-detail { display: flex; flex-direction: column; gap: 12px; }
+  .fd-head { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 6px 0; }
+  .fd-head img { width: 92px; height: 92px; object-fit: contain; }
+  .fd-head div { display: flex; flex-direction: column; } .fd-head b { font-size: 36px; font-weight: 800; line-height: 1.15; } .fd-head small { font-size: 14px; margin-left: 4px; color: var(--ink-2); font-weight: 600; } .fd-head span { font-size: 14px; color: var(--ink-2); }
+  .fd-grid { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; column-gap: 24px; }
+  .fd-grid div { display: flex; justify-content: space-between; align-items: center; min-height: 40px; border-bottom: 1px solid var(--line-2); font-size: 14px; }
+  .fd-grid div:last-child { border: 0; } .fd-grid span { color: var(--ink-2); white-space: nowrap; font-size: 13px; } .fd-grid b { font-size: 15px; } .fd-grid .na { font-size: 12px; color: #87600B; }
+  .food-detail a { color: var(--coral-deep); display: inline-block; padding: 8px 0; }
 
   .toast { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 16px); width: max-content; max-width: calc(100vw - 32px); text-align: center; }
 }
@@ -686,7 +713,6 @@ body[data-view="week"] .bg-blob { opacity: .22; }
 @media (min-width: 640px) and (max-width: 999px) {
   .kpi-row { grid-template-columns: repeat(4, 1fr); }
   .tabs { padding-inline: 12vw; }
-  .modal, .modal.wide { width: min(640px, 100%); margin: auto auto 0; }
 }
 /* 很窄的手機 */
 @media (max-width: 359px) {
@@ -699,6 +725,7 @@ body[data-view="week"] .bg-blob { opacity: .22; }
   .meal-block-head .mt-ic { display: none; }
   .meal-block-head .meta { font-size: 12px; }
 }
+@keyframes page-in { from { transform: translateX(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .key-box { background: var(--amber-soft); border: 1px solid #F2DB9F; border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; flex-shrink: 0; }
 .key-box b { font-size: 15px; } .key-box div { display: flex; gap: 8px; } .key-box input { flex: 1; font-size: 16px; } .key-box em { font-style: normal; color: var(--red); } .key-box em:empty { display: none; }
@@ -795,9 +822,8 @@ body[data-view="week"] .bg-blob { opacity: .22; }
       </div>
 
       <div class="actions">
-        <button class="btn primary big" id="btnShoot"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>拍照辨識</button>
-        <button class="btn primary big" id="btnBackCam" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>回到鏡頭</button>
-        <label class="btn ghost big" id="btnPhoto" tabindex="0" role="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span>用照片辨識</span><input type="file" id="fileInput" accept="image/*" hidden></label>
+        <button class="btn ghost big" id="btnBackCam" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>回到鏡頭</button>
+        <label class="btn primary big" id="btnPhoto" tabindex="0" role="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span>上傳照片辨識</span><input type="file" id="fileInput" accept="image/*" hidden></label>
       </div>
 
       <div class="today-log">
@@ -839,6 +865,10 @@ body[data-view="week"] .bg-blob { opacity: .22; }
 
   <!-- ===================== 飲食日記（當天即時紀錄）===================== -->
   <main class="view" id="view-diary">
+    <nav class="diary-links" aria-label="飲食設定">
+      <button type="button" data-open-profile><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span>個人目標</span><svg class="ic go" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <button type="button" data-open-data><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><span>營養資料</span><svg class="ic go" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </nav>
     <section class="card day-card">
       <div class="ring-wrap">
         <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
@@ -890,10 +920,6 @@ body[data-view="week"] .bg-blob { opacity: .22; }
       </div>
       <div class="alert-list" id="alertList"></div>
       <p class="fine">僅供日常紀錄參考，不能取代醫療建議。</p>
-      <div class="diary-links">
-        <button type="button" class="btn ghost" data-open-profile><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg>個人目標</button>
-        <button type="button" class="btn ghost" data-open-data><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg>營養資料</button>
-      </div>
     </section>
   </main>
 
@@ -945,28 +971,32 @@ body[data-view="week"] .bg-blob { opacity: .22; }
   <!-- ===================== 個人目標 ===================== -->
   <dialog class="modal" id="profileModal">
     <form method="dialog" class="modal-body" id="profileForm">
-      <div class="modal-head"><h2>個人目標</h2><button type="button" class="x" data-close title="關閉" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="modal-head"><button type="button" class="page-back" data-back title="返回" aria-label="返回"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><h2 id="goalTitle">個人目標</h2><button type="button" class="x" data-close title="關閉" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <label class="field"><span>每日熱量目標</span><input type="number" name="kcal_target" min="800" max="5000" step="50"> kcal</label>
       <p class="fine" id="targetSource"></p>
+      <div class="goal-rows">
+        <button type="button" data-goal="dm"><span>糖尿病飲食管理</span><em id="dmState"></em><svg class="ic go" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <button type="button" data-goal="ck"><span>腎臟病飲食管理</span><em id="ckState"></em><svg class="ic go" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
 
-      <fieldset class="cond">
+      <fieldset class="cond" data-page="dm">
         <legend><label><input type="checkbox" name="dm_enabled"> 糖尿病飲食管理</label></legend>
         <p class="fine">請輸入醫師或營養師建議的目標；沒輸入的項目不判斷，只標示高糖食物。</p>
         <div class="grid3">
-          <label class="field"><span>每餐碳水化合物</span><input type="number" name="carb_per_meal" min="5" max="300"> g</label>
-          <label class="field"><span>每日碳水化合物</span><input type="number" name="carb_per_day" min="20" max="800"> g</label>
-          <label class="field"><span>每日糖</span><input type="number" name="sugar_per_day" min="0" max="300"> g</label>
+          <label class="field"><span>每餐碳水化合物（g）</span><input type="number" name="carb_per_meal" min="5" max="300"></label>
+          <label class="field"><span>每日碳水化合物（g）</span><input type="number" name="carb_per_day" min="20" max="800"></label>
+          <label class="field"><span>每日糖（g）</span><input type="number" name="sugar_per_day" min="0" max="300"></label>
         </div>
       </fieldset>
 
-      <fieldset class="cond">
+      <fieldset class="cond" data-page="ck">
         <legend><label><input type="checkbox" name="ck_enabled"> 腎臟病飲食管理</label></legend>
         <p class="fine">腎臟病的限制因人而異，系統不會用一般標準判斷，只依您輸入的醫療人員建議目標。</p>
         <div class="grid4">
-          <label class="field"><span>蛋白質</span><input type="number" name="protein_per_day" min="5" max="300"> g</label>
-          <label class="field"><span>鈉</span><input type="number" name="sodium_per_day" min="100" max="6000"> mg</label>
-          <label class="field"><span>鉀</span><input type="number" name="potassium_per_day" min="100" max="8000"> mg</label>
-          <label class="field"><span>磷</span><input type="number" name="phosphorus_per_day" min="100" max="3000"> mg</label>
+          <label class="field"><span>蛋白質（g）</span><input type="number" name="protein_per_day" min="5" max="300"></label>
+          <label class="field"><span>鈉（mg）</span><input type="number" name="sodium_per_day" min="100" max="6000"></label>
+          <label class="field"><span>鉀（mg）</span><input type="number" name="potassium_per_day" min="100" max="8000"></label>
+          <label class="field"><span>磷（mg）</span><input type="number" name="phosphorus_per_day" min="100" max="3000"></label>
         </div>
       </fieldset>
       <div class="modal-foot">
@@ -979,9 +1009,11 @@ body[data-view="week"] .bg-blob { opacity: .22; }
   <!-- ===================== 營養資料 ===================== -->
   <dialog class="modal wide" id="dataModal">
     <div class="modal-body">
-      <div class="modal-head"><h2>8 種食物營養資料（每一單位）</h2><button type="button" class="x" data-close title="關閉" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="modal-head"><button type="button" class="page-back" data-back title="返回" aria-label="返回"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><h2 id="dataTitle">營養資料</h2><button type="button" class="x" data-close title="關閉" aria-label="關閉"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="food-list" id="foodList"></div>
+      <div class="food-detail" id="foodDetail"></div>
       <div class="table-wrap"><table class="data-table" id="dataTable"></table></div>
-      <p class="fine">＊ 取自另一份參考資料（不同樣本），只作參考。「資料不足」表示找不到可靠資料，不會自行補數字。不同品牌、尺寸與烹調方式的數值會不同；重量標「估計」的項目請依實際品項調整。</p>
+      <p class="fine table-note">＊ 取自另一份參考資料（不同樣本），只作參考。「資料不足」表示找不到可靠資料，不會自行補數字。不同品牌、尺寸與烹調方式的數值會不同；重量標「估計」的項目請依實際品項調整。</p>
     </div>
   </dialog>
 
@@ -1436,7 +1468,7 @@ let photoSize = { w: 1280, h: 960 }, photoItems = [];
 let stream = null, liveTimer = null, liveBusy = false, retryTimer = null, demoMode = false;
 let tracks = [], animId = null;
 let facing = 'environment', mirrored = false, camSeq = 0;   // 預設後置鏡頭；前置鏡頭的預覽左右相反（自拍習慣）
-let photoFrom = 'file', lowConf = false;
+let lowConf = '';
 let dayDate = todayStr();
 let lastDay = null;
 let today = null;                // 今天的日記摘要（辨識頁的「今日累計」用）
@@ -1477,7 +1509,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchView(t.dataset.view));
   await loadMeta();
   $('btnFlip').onclick = flipCamera;
-  $('btnShoot').onclick = shoot;
   $('video').addEventListener('resize', () => { fitCamera(); drawBoxes(); });
   $('btnNewMeal').onclick = () => { session = newSession(); saveSession(); renderScan(); toast('下一次辨識會記成新的一餐'); };
   $('btnBackCam').onclick = backToCamera;
@@ -1492,11 +1523,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('btnAdd').onclick = addManual;
   const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => { b.onclick = fn; });
   on('[data-open-profile]', openProfile);
-  on('[data-open-data]', () => $('dataModal').showModal());
+  on('[data-open-data]', openData);
+  on('[data-back]', () => history.back());
+  on('[data-goal]', e => pushPage($('profileModal'), e.currentTarget.dataset.goal));
+  window.addEventListener('popstate', popPage);
   on('[data-open-me]', () => switchView('me'));
   document.querySelectorAll('dialog').forEach(d => {
-    d.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => d.close(''); });
-    d.addEventListener('click', e => { if (e.target === d) d.close(''); });
+    d.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => closePage(d, ''); });
+    d.addEventListener('click', e => { if (e.target === d) closePage(d, ''); });
   });
   document.querySelectorAll('#weekSeg button').forEach(b => { b.onclick = () => {
     document.querySelectorAll('#weekSeg button').forEach(x => x.classList.toggle('active', x === b));
@@ -1510,6 +1544,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('meForm').onsubmit = e => { e.preventDefault(); if ($('meForm').classList.contains('editing')) saveMe(); };
   $('profileForm').addEventListener('change', syncCondUi);
   $('profileModal').addEventListener('close', saveProfile);
+  $('profileForm').onsubmit = e => { e.preventDefault(); closePage($('profileModal'), 'save'); };
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('cancel', e => { e.preventDefault(); closePage(d, ''); }));
   placeTodayLog();
   window.addEventListener('resize', () => {
     placeTodayLog();
@@ -1575,7 +1611,7 @@ async function startCamera() {
   const seq = ++camSeq;             // 連續點擊時只採用最後一次
   releaseCamera();                  // 先停掉原本的鏡頭，再開新的，避免鏡頭被占用
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    return cameraFailed('這個網址不能開鏡頭\n請用 https:// 開頭的網址打開\n也可以按「用照片辨識」');
+    return cameraFailed('這個網址不能開鏡頭\n請用 https:// 開頭的網址打開\n也可以按「上傳照片辨識」');
   }
   $('camStatus').textContent = '開啟鏡頭中…';
   const size = { width: { ideal: 1280 }, height: { ideal: 960 } };
@@ -1595,7 +1631,7 @@ async function startCamera() {
   if (!got) {
     return cameraFailed({
       NotAllowedError: '鏡頭權限被拒絕\n請到瀏覽器的網站設定，把「相機」改成允許後重新整理',
-      NotFoundError: '找不到鏡頭\n請按「用照片辨識」',
+      NotFoundError: '找不到鏡頭\n請按「上傳照片辨識」',
       NotReadableError: '鏡頭正在被其他程式使用\n請先關掉其他使用相機的程式後重新整理'
     }[error?.name] || '無法開啟鏡頭\n' + (error?.message || ''));
   }
@@ -1866,7 +1902,7 @@ function drawBoxes() {
   const W = box.clientWidth, H = box.clientHeight;
   const s = Math.max(W / src.w, H / src.h);
   const ox = (W - src.w * s) / 2, oy = (H - src.h * s) / 2;
-  const flip = isPhoto ? $('photo').classList.contains('mirror') : mirrored;   // 預覽有左右相反時，框也要跟著相反
+  const flip = !isPhoto && mirrored;   // 預覽有左右相反時，框也要跟著相反
   list.forEach(it => {
     if (!it.box || !FOODS[it.food]) return;
     const f = FOODS[it.food];
@@ -2076,22 +2112,16 @@ function nutChips(n) {
     `<span style="--c:${NUT[k][2]}" class="${n[k] == null ? 'na' : ''}">${NUT[k][0]} ${n[k] == null ? '資料不足' : fmt(n[k]) + NUT[k][1]}</span>`).join('')}</div>`;
 }
 
-// ---------- 用照片辨識（沒有鏡頭時的替代方式）----------
+// ---------- 上傳照片辨識（沒有鏡頭時的替代方式）----------
 function useFile(file) {
   const img = new Image();
-  img.onload = () => { analyze(img, img.naturalWidth, img.naturalHeight, 'file'); URL.revokeObjectURL(img.src); };
+  img.onload = () => { analyze(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(img.src); };
   img.onerror = () => toast('無法讀取這張照片，請換 JPG 或 PNG');
   img.src = URL.createObjectURL(file);          // 瀏覽器會依照片的 EXIF 自動轉正
   $('fileInput').value = '';
 }
-// 拍照辨識：直接擷取目前的鏡頭畫面；鏡頭沒開時改為選照片
-function shoot() {
-  const v = $('video');
-  if (!stream || !v.videoWidth) return $('fileInput').click();
-  analyze(v, v.videoWidth, v.videoHeight, 'live');
-}
-async function analyze(src, w, h, from) {
-  stopLive(); tracks = []; photoItems = []; photoFrom = from; lowConf = '';
+async function analyze(src, w, h) {
+  stopLive(); tracks = []; photoItems = []; lowConf = '';
   const scale = Math.min(1, 1600 / Math.max(w, h));      // 縮到適合辨識的大小，保留表面紋路
   const c = document.createElement('canvas');
   c.width = Math.round(w * scale); c.height = Math.round(h * scale);
@@ -2100,9 +2130,8 @@ async function analyze(src, w, h, from) {
   x.drawImage(src, 0, 0, c.width, c.height);
   photoSize = { w: c.width, h: c.height };
   $('photo').src = c.toDataURL('image/jpeg', 0.85);
-  $('photo').classList.toggle('mirror', from === 'live' && mirrored);
   $('photo').hidden = false; $('video').hidden = true; $('camMsg').hidden = true;
-  $('btnBackCam').hidden = false; $('btnShoot').hidden = true; $('btnFlip').hidden = true;
+  $('btnBackCam').hidden = false; $('btnFlip').hidden = true;
   fitCamera(); drawBoxes(); updateLiveUi(); renderScan();
   $('camStatus').textContent = 'AI 辨識中…';
   const data = await detectPhoto(c);
@@ -2115,11 +2144,8 @@ async function analyze(src, w, h, from) {
   const items = Object.entries(counts).map(([food, v]) => ({ food, count: v.count, conf: v.conf / v.count, status: v.sure ? 'ok' : 'pending' }));
   const wait = items.filter(i => i.status !== 'ok').length;
   if (items.length) {
-    // 從鏡頭拍的算同一餐（不會和即時辨識重複記錄）；另外選的照片算新的一餐
-    if (from === 'file' || session.date !== todayStr() || Date.now() - session.lastStableAt > REUSE_MS) session = newSession();
-    session.lastStableAt = Date.now();
-    for (const [food, r] of Object.entries(session.recorded)) if (r.status === 'pending' && !counts[food]) await editItem(session.mealId, food, { count: 0 }, true);
-    await postSession(items, from === 'file' ? 'photo' : 'camera');
+    session = newSession();              // 上傳的照片算新的一餐
+    await postSession(items, 'photo');
   }
   renderScan();
   $('camStatus').textContent = items.length ? `找到 ${items.length} 種食物，${wait ? `${wait} 種信心不足、待確認` : '已加入飲食日記'}`
@@ -2127,9 +2153,9 @@ async function analyze(src, w, h, from) {
 }
 function backToCamera() {
   photoItems = [];
-  $('photo').hidden = true; $('video').hidden = false; $('btnBackCam').hidden = true; $('btnShoot').hidden = false;
+  $('photo').hidden = true; $('video').hidden = false; $('btnBackCam').hidden = true;
   $('camMsg').hidden = !!stream;
-  if (photoFrom === 'file') session = newSession();
+  session = newSession();
   drawBoxes(); fitCamera(); renderScan();
   if (stream) { startLive(); navigator.mediaDevices.enumerateDevices().then(d => { $('btnFlip').hidden = d.filter(k => k.kind === 'videoinput').length < 2 || !$('photo').hidden; }); } else startCamera();
 }
@@ -2507,12 +2533,55 @@ function openProfile() {
   $('targetSource').textContent = TARGET_SRC;
   syncCondUi();
   $('profileModal').returnValue = '';
-  $('profileModal').showModal();
+  openPage($('profileModal'));
+}
+// ---------- 手機的整頁畫面：點進去一頁、按返回（或手機的返回鍵）退一頁 ----------
+function openPage(d) {
+  d.dataset.page = 'main';
+  pageTitle(d);
+  d.showModal();
+  if (isMobile()) history.pushState({ page: 1 }, '');
+}
+function pushPage(d, name) {
+  d.dataset.page = name;
+  pageTitle(d);
+  history.pushState({ page: 2 }, '');
+}
+function popPage() {
+  const d = document.querySelector('dialog[open]');
+  if (!d) return;
+  if (d.dataset.page === 'main') { d.close(d.dataset.result || ''); d.dataset.result = ''; return; }
+  d.dataset.page = 'main';
+  syncCondUi();
+  pageTitle(d);
+  if (d.dataset.result) history.back();
+}
+function closePage(d, result) {
+  if (!history.state?.page) return d.close(result);
+  d.dataset.result = result;
+  if (result) return history.back();                    // 儲存：一路退回原本的頁面
+  d.dataset.page === 'main' ? history.back() : history.go(-2);
+  d.close('');
+}
+function pageTitle(d) {
+  const p = d.dataset.page;
+  if (d.id === 'profileModal') $('goalTitle').textContent = p === 'dm' ? '糖尿病飲食管理' : p === 'ck' ? '腎臟病飲食管理' : '個人目標';
+  else $('dataTitle').textContent = p === 'main' ? (isMobile() ? '營養資料' : '8 種食物營養資料（每一單位）') : FOODS[p].name;
+}
+function openData() { openPage($('dataModal')); }
+function openFood(k) {
+  const f = FOODS[k], val = n => f[n] == null ? '<b class="na">資料不足</b>' : `<b>${f[n]}${f.ref_fields.includes(n) ? '＊' : ''}</b>`;
+  $('foodDetail').innerHTML = `<div class="fd-head"><img src="${f.img}" alt=""><div><b>${f.kcal}<small>kcal</small></b><span>1 ${f.unit}・${f.weight_g} g${f.weight_note.includes('估計') ? '（估計）' : ''}</span></div></div>
+    <div class="fd-grid">${[['carb', '碳水化合物', 'g'], ['protein', '蛋白質', 'g'], ['fat', '脂肪', 'g'], ['sugar', '糖', 'g'], ['sodium', '鈉', 'mg'], ['potassium', '鉀', 'mg'], ['phosphorus', '磷', 'mg']].map(([n, l, u]) => `<div><span>${l}（${u}）</span>${val(n)}</div>`).join('')}</div>
+    <p class="fine">${f.source}${f.ref_source ? `；＊${f.ref_source}` : ''}<br>${f.weight_note}<br><a href="${f.source_url}" target="_blank" rel="noopener">查看來源</a></p>`;
+  pushPage($('dataModal'), k);
 }
 function syncCondUi() {
   const f = $('profileForm');
   f.querySelectorAll('.cond')[0].classList.toggle('off', !f.dm_enabled.checked);
   f.querySelectorAll('.cond')[1].classList.toggle('off', !f.ck_enabled.checked);
+  $('dmState').textContent = f.dm_enabled.checked ? '已開啟' : '未開啟';
+  $('ckState').textContent = f.ck_enabled.checked ? '已開啟' : '未開啟';
 }
 async function saveProfile() {
   if ($('profileModal').returnValue !== 'save') return;
@@ -2543,6 +2612,8 @@ function renderDataTable() {
       ${cols.map((k, i) => `<td data-l="${head[i]}" class="${f[k] == null ? 'na' : f.ref_fields.includes(k) ? 'ref' : ''}">${f[k] == null ? '資料不足' : f[k]}</td>`).join('')}
       <td class="src">${f.source}${f.ref_source ? `；＊${f.ref_source}` : ''}<br><a href="${f.source_url}" target="_blank" rel="noopener">查看來源</a>・${f.weight_note}</td>
     </tr>`).join('') + '</tbody>';
+  $('foodList').innerHTML = Object.entries(FOODS).map(([k, f]) => `<button type="button" data-food="${k}"><img src="${f.img}" alt=""><span><b>${f.name}</b><small>1 ${f.unit}・${f.weight_g} g</small></span><em>${f.kcal}<i>kcal</i></em><svg class="ic go" aria-hidden="true"><use href="#i-right"/></svg></button>`).join('');
+  $('foodList').querySelectorAll('[data-food]').forEach(b => { b.onclick = () => openFood(b.dataset.food); });
 }
 
 function toast(msg) {
